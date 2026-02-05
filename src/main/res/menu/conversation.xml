@@ -38,6 +38,12 @@
     <item android:id="@+id/menu_ephemeral_messages"
         android:title="@string/ephemeral_messages" />
 
+    <item android:id="@+id/menu_create_poll"
+        android:title="@string/menu_create_poll" />
+
+    <item android:id="@+id/menu_view_once_next_media"
+        android:title="@string/menu_view_once_next_media" />
+
     <item android:title="@string/menu_mute"
         android:id="@+id/menu_mute_notifications"/>
 

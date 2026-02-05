@@ -23,6 +23,8 @@ import static org.thoughtcrime.securesms.util.ShareUtil.isRelayingMessageContent
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.widget.EditText;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
 
@@ -34,6 +36,8 @@ import com.google.zxing.integration.android.IntentResult;
 import org.thoughtcrime.securesms.connect.DcHelper;
 import org.thoughtcrime.securesms.qr.QrActivity;
 import org.thoughtcrime.securesms.qr.QrCodeHandler;
+import org.thoughtcrime.securesms.util.Prefs;
+import org.thoughtcrime.securesms.WebxdcStoreActivity;
 
 import chat.delta.rpc.types.SecurejoinSource;
 import chat.delta.rpc.types.SecurejoinUiPath;
@@ -63,6 +67,15 @@ public class NewConversationActivity extends ContactSelectionActivity {
       Intent intent = new Intent(this, GroupCreateActivity.class);
       intent.putExtra(GroupCreateActivity.UNENCRYPTED, true);
       startActivity(intent);
+    } else if(contactId == DcContact.DC_CONTACT_ID_NEW_COMMUNITY) {
+      showCreateCommunityDialog();
+    } else if(contactId == DcContact.DC_CONTACT_ID_NEW_POLL) {
+      startActivity(new Intent(this, WebxdcStoreActivity.class));
+      Toast.makeText(this, R.string.poll_opened_hint, Toast.LENGTH_LONG).show();
+    } else if(contactId == DcContact.DC_CONTACT_ID_AI_CHAT) {
+      showCreateAiChatDialog(false);
+    } else if(contactId == DcContact.DC_CONTACT_ID_AI_AGENT) {
+      showCreateAiChatDialog(true);
     } else if(contactId == DcContact.DC_CONTACT_ID_NEW_BROADCAST) {
       Intent intent = new Intent(this, GroupCreateActivity.class);
       intent.putExtra(GroupCreateActivity.CREATE_BROADCAST, true);
@@ -101,6 +114,77 @@ public class NewConversationActivity extends ContactSelectionActivity {
       default:
         break;
     }
+  }
+
+
+  private void showCreateAiChatDialog(boolean asAgent) {
+    final EditText input = new EditText(this);
+    input.setHint(asAgent ? R.string.ai_agent_email_hint : R.string.ai_chat_email_hint);
+
+    new AlertDialog.Builder(this)
+        .setTitle(asAgent ? R.string.menu_ai_agent : R.string.menu_ai_chat)
+        .setView(input)
+        .setNegativeButton(android.R.string.cancel, null)
+        .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+          final DcContext dcContext = DcHelper.getContext(this);
+          String addr = input.getText() == null ? "" : input.getText().toString().trim();
+          if (!dcContext.mayBeValidAddr(addr)) {
+            Toast.makeText(this, R.string.bad_email_address, Toast.LENGTH_LONG).show();
+            return;
+          }
+
+          int contactId = dcContext.lookupContactIdByAddr(addr);
+          if (contactId == 0) {
+            String name = asAgent ? getString(R.string.ai_agent_default_name) : getString(R.string.ai_chat_default_name);
+            contactId = dcContext.createContact(name, addr);
+          }
+          if (contactId == 0) {
+            Toast.makeText(this, R.string.ai_chat_create_failed, Toast.LENGTH_LONG).show();
+            return;
+          }
+
+          int chatId = dcContext.createChatByContactId(contactId);
+          if (chatId == 0) {
+            Toast.makeText(this, R.string.ai_chat_create_failed, Toast.LENGTH_LONG).show();
+            return;
+          }
+          openConversation(chatId);
+        })
+        .show();
+  }
+
+  private void showCreateCommunityDialog() {
+    final EditText input = new EditText(this);
+    input.setHint(R.string.community_name_hint);
+
+    new AlertDialog.Builder(this)
+        .setTitle(R.string.menu_new_community)
+        .setView(input)
+        .setNegativeButton(android.R.string.cancel, null)
+        .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+          final DcContext dcContext = DcHelper.getContext(this);
+          String baseName = input.getText() == null ? "" : input.getText().toString().trim();
+          if (baseName.isEmpty()) {
+            baseName = getString(R.string.default_community_name);
+          }
+
+          int communityChatId = dcContext.createGroupChat(baseName);
+          if (communityChatId == 0) {
+            Toast.makeText(this, R.string.community_create_failed, Toast.LENGTH_LONG).show();
+            return;
+          }
+
+          if (Prefs.isNewBroadcastAvailable(this)) {
+            int announcementChatId = dcContext.createBroadcastList();
+            if (announcementChatId != 0) {
+              dcContext.setChatName(announcementChatId, baseName + " • " + getString(R.string.community_announcements_suffix));
+            }
+          }
+
+          Toast.makeText(this, getString(R.string.community_created_hint), Toast.LENGTH_LONG).show();
+          openConversation(communityChatId);
+        })
+        .show();
   }
 
   private void openConversation(int chatId) {

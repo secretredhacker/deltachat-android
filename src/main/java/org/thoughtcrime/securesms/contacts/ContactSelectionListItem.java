@@ -66,6 +66,10 @@ public class ContactSelectionListItem extends LinearLayout implements RecipientM
 
     if (specialId==DcContact.DC_CONTACT_ID_NEW_CLASSIC_CONTACT
      || specialId==DcContact.DC_CONTACT_ID_NEW_GROUP
+     || specialId==DcContact.DC_CONTACT_ID_NEW_COMMUNITY
+     || specialId==DcContact.DC_CONTACT_ID_NEW_POLL
+     || specialId==DcContact.DC_CONTACT_ID_AI_CHAT
+     || specialId==DcContact.DC_CONTACT_ID_AI_AGENT
      || specialId==DcContact.DC_CONTACT_ID_NEW_UNENCRYPTED_GROUP
      || specialId==DcContact.DC_CONTACT_ID_NEW_BROADCAST
      || specialId==DcContact.DC_CONTACT_ID_ADD_MEMBER

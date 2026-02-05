@@ -29,6 +29,8 @@ import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.content.res.Configuration;
 import android.content.res.TypedArray;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
@@ -119,6 +121,9 @@ import org.thoughtcrime.securesms.video.recode.VideoRecoder;
 import org.thoughtcrime.securesms.calls.CallUtil;
 
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -194,6 +199,7 @@ public class ConversationActivity extends PassphraseRequiredActionBarActivity
   private boolean successfulForwardingAttempt = false;
   private boolean isEditing = false;
   private boolean switchedProfile = false;
+  private boolean viewOnceForNextMedia = false;
 
   @Override
   protected void onCreate(Bundle state, boolean ready) {
@@ -476,9 +482,15 @@ public class ConversationActivity extends PassphraseRequiredActionBarActivity
       && !dcChat.isMultiUser()
     );
 
-    if (!dcChat.isEncrypted() || !dcChat.canSend() || dcChat.isMailingList() ) {
+    if (!dcChat.canSend() || dcChat.isMailingList() ) {
       menu.findItem(R.id.menu_ephemeral_messages).setVisible(false);
     }
+
+    menu.findItem(R.id.menu_create_poll).setVisible(dcChat.canSend());
+
+    MenuItem viewOnceItem = menu.findItem(R.id.menu_view_once_next_media);
+    viewOnceItem.setVisible(dcChat.canSend());
+    viewOnceItem.setTitle(viewOnceForNextMedia ? R.string.menu_view_once_enabled : R.string.menu_view_once_next_media);
 
     if (isMultiUser()) {
       if (dcChat.isInBroadcast() && !dcChat.isContactRequest()) {
@@ -583,6 +595,13 @@ public class ConversationActivity extends PassphraseRequiredActionBarActivity
       return true;
     } else if (itemId == R.id.menu_ephemeral_messages) {
       handleEphemeralMessages();
+      return true;
+    } else if (itemId == R.id.menu_create_poll) {
+      AttachmentManager.selectWebxdc(this, PICK_WEBXDC);
+      return true;
+    } else if (itemId == R.id.menu_view_once_next_media) {
+      viewOnceForNextMedia = !viewOnceForNextMedia;
+      invalidateOptionsMenu();
       return true;
     }
 
@@ -1142,6 +1161,7 @@ public class ConversationActivity extends PassphraseRequiredActionBarActivity
                 msg = new DcMsg(dcContext, DcMsg.DC_MSG_FILE);
               }
               String path = attachment.getRealPath(this);
+              path = sanitizeAttachmentMetadata(path, contentType);
               msg.setFileAndDeduplicate(path, attachment.getFileName(), null);
             }
           }
@@ -1195,6 +1215,10 @@ public class ConversationActivity extends PassphraseRequiredActionBarActivity
           }
 
           if (doSend) {
+            if (viewOnceForNextMedia && (msg.getType() == DcMsg.DC_MSG_IMAGE || msg.getType() == DcMsg.DC_MSG_GIF || msg.getType() == DcMsg.DC_MSG_VIDEO || msg.getType() == DcMsg.DC_MSG_FILE || msg.getType() == DcMsg.DC_MSG_AUDIO || msg.getType() == DcMsg.DC_MSG_VOICE)) {
+              dcContext.setChatEphemeralTimer(dcChat.getId(), 30);
+              viewOnceForNextMedia = false;
+            }
             if (dcContext.sendMsg(dcChat.getId(), msg) == 0) {
               String lastError = dcContext.getLastError();
               if (!"".equals(lastError)) {
@@ -1214,6 +1238,42 @@ public class ConversationActivity extends PassphraseRequiredActionBarActivity
     });
 
     return future;
+  }
+
+
+  private String sanitizeAttachmentMetadata(String path, String contentType) {
+    if (path == null || path.isEmpty()) return path;
+
+    DcContext dcContext = DcHelper.getContext(this);
+    String ext = "";
+    int dot = path.lastIndexOf('.');
+    if (dot >= 0) ext = path.substring(dot);
+
+    String out = DcHelper.getBlobdirFile(dcContext, "shared", ext.isEmpty() ? ".bin" : ext);
+
+    try {
+      if (MediaUtil.isImageType(contentType)) {
+        Bitmap bitmap = BitmapFactory.decodeFile(path);
+        if (bitmap == null) {
+          return path;
+        }
+        try (FileOutputStream fos = new FileOutputStream(out)) {
+          bitmap.compress(Bitmap.CompressFormat.JPEG, 90, fos);
+        }
+        bitmap.recycle();
+        return out;
+      }
+
+      try (FileInputStream in = new FileInputStream(path);
+           FileOutputStream outStream = new FileOutputStream(out)) {
+        Util.copy(in, outStream);
+      }
+      return out;
+    } catch (IOException e) {
+      Log.w(TAG, "Failed to sanitize metadata", e);
+      Util.runOnMain(() -> Toast.makeText(this, R.string.metadata_clean_failed, Toast.LENGTH_SHORT).show());
+      return path;
+    }
   }
 
 
