@@ -51,6 +51,10 @@ public class DcContactsLoader extends AsyncLoader<DcContactsLoader.Ret> {
         }
         if (query == null && addCreateGroupLinks) {
             additional_items = Util.appendInt(additional_items, DcContact.DC_CONTACT_ID_NEW_GROUP);
+            additional_items = Util.appendInt(additional_items, DcContact.DC_CONTACT_ID_NEW_COMMUNITY);
+            additional_items = Util.appendInt(additional_items, DcContact.DC_CONTACT_ID_NEW_POLL);
+            additional_items = Util.appendInt(additional_items, DcContact.DC_CONTACT_ID_AI_CHAT);
+            additional_items = Util.appendInt(additional_items, DcContact.DC_CONTACT_ID_AI_AGENT);
 
             final boolean broadcastsEnabled = Prefs.isNewBroadcastAvailable(getContext());
             if (broadcastsEnabled) additional_items = Util.appendInt(additional_items, DcContact.DC_CONTACT_ID_NEW_BROADCAST);

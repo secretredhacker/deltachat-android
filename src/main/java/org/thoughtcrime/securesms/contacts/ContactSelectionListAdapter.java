@@ -268,6 +268,14 @@ public class ContactSelectionListAdapter extends RecyclerView.Adapter<ContactSel
       itemMultiSelect = false; // the item creates a new contact in the list that will be selected instead
     } else if (id == DcContact.DC_CONTACT_ID_NEW_GROUP) {
       name = context.getString(R.string.menu_new_group);
+    } else if (id == DcContact.DC_CONTACT_ID_NEW_COMMUNITY) {
+      name = context.getString(R.string.menu_new_community);
+    } else if (id == DcContact.DC_CONTACT_ID_NEW_POLL) {
+      name = context.getString(R.string.menu_new_poll);
+    } else if (id == DcContact.DC_CONTACT_ID_AI_CHAT) {
+      name = context.getString(R.string.menu_ai_chat);
+    } else if (id == DcContact.DC_CONTACT_ID_AI_AGENT) {
+      name = context.getString(R.string.menu_ai_agent);
     } else if (id == DcContact.DC_CONTACT_ID_NEW_UNENCRYPTED_GROUP) {
       name = context.getString(R.string.new_email);
     } else if (id == DcContact.DC_CONTACT_ID_NEW_BROADCAST) {

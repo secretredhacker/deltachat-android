@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <!-- common strings without special context -->
-    <string name="app_name">Delta Chat</string>
+    <string name="app_name">Alpha Chat</string>
     <string name="ok">OK</string>
     <string name="cancel">Cancel</string>
     <string name="clear_search">Clear Search</string>
@@ -246,6 +246,21 @@
     <string name="new_classic_contact_explain">Manually added contacts can be used to text to classic email and are not guaranteed end-to-end encrypted.</string>
     <string name="menu_new_chat">New Chat</string>
     <string name="menu_new_group">New Group</string>
+    <string name="menu_new_community">New Community</string>
+    <string name="menu_new_poll">New Poll</string>
+    <string name="menu_ai_chat">AI Chat</string>
+    <string name="menu_ai_agent">AI Agent</string>
+    <string name="poll_opened_hint">Pick a poll app and share it into any chat.</string>
+    <string name="ai_chat_email_hint">AI chat bot email address</string>
+    <string name="ai_agent_email_hint">AI agent email address</string>
+    <string name="ai_chat_default_name">AI Chat</string>
+    <string name="ai_agent_default_name">AI Agent</string>
+    <string name="ai_chat_create_failed">Could not create AI chat right now.</string>
+    <string name="community_name_hint">Community Name</string>
+    <string name="default_community_name">My Community</string>
+    <string name="community_announcements_suffix">Announcements</string>
+    <string name="community_created_hint">Community chat created. You can use the announcements channel for one-way updates.</string>
+    <string name="community_create_failed">Could not create community right now.</string>
     <!-- "Chat" is a verb here, "Message to" would also fit. the string might be used in the "New Chat" screen above the contact list -->
     <string name="chat_with">Chat with…</string>
     <string name="clone_chat">Clone Chat</string>
@@ -272,6 +287,9 @@
     <string name="menu_archive_chat">Archive Chat</string>
     <string name="menu_unarchive_chat">Unarchive Chat</string>
     <string name="menu_add_attachment">Add Attachment</string>
+    <string name="menu_create_poll">Create Poll</string>
+    <string name="menu_view_once_next_media">View Once for Next Media</string>
+    <string name="menu_view_once_enabled">View Once Enabled for Next Media</string>
     <string name="menu_leave_group">Leave Group</string>
     <string name="menu_leave_channel">Leave Channel</string>
     <string name="menu_delete_chat">Delete Chat</string>
@@ -469,6 +487,7 @@
     <string name="retry_send">Retry to send message</string>
     <string name="cannot_display_unsuported_file_type">Cannot display this file type: %s</string>
     <string name="attachment_failed_to_load">Failed to load attachment</string>
+    <string name="metadata_clean_failed">Could not sanitize attachment metadata; sending original file.</string>
     <!-- For recording Voice messages: Description for the "Lock" button allowing to lift the thumb from the record button while recording continues -->
     <string name="lock_recording">Lock Recording</string>
 

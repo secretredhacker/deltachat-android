@@ -13,6 +13,10 @@ public class DcContact {
     public final static int DC_CONTACT_ID_NEW_BROADCAST      = -5; //   - " -
     public final static int DC_CONTACT_ID_ADD_ACCOUNT        = -6; //      - " -
     public final static int DC_CONTACT_ID_NEW_UNENCRYPTED_GROUP = -7; //      - " -
+    public final static int DC_CONTACT_ID_NEW_COMMUNITY      = -8; //      - " -
+    public final static int DC_CONTACT_ID_NEW_POLL           = -9; //      - " -
+    public final static int DC_CONTACT_ID_AI_CHAT            = -10; //      - " -
+    public final static int DC_CONTACT_ID_AI_AGENT           = -11; //      - " -
 
     public DcContact(long contactCPtr) {
         this.contactCPtr = contactCPtr;

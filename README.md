@@ -1,6 +1,19 @@
-## Delta Chat Android Client
+## Alpha Chat Android Client
 
-This is the Android client for [Delta Chat](https://delta.chat/).
+This repository currently builds an Android messenger based on the Delta Chat codebase,
+rebranded as **Alpha Chat**.
+
+### Product profile
+
+- **Branding:** The app name is set to **Alpha Chat**.
+- **Encryption:** End-to-end encryption via the existing OpenPGP-based Delta Chat core.
+- **Platform support:** Android 5.0+ (API 21) through the latest Android SDK supported by this project.
+
+### Scope clarification
+
+- **Not implemented in this change:** full WhatsApp feature parity (for example, WhatsApp-style Communities architecture, Channels, or other proprietary platform-specific backend features).
+- **What exists today:** Delta Chat style one-to-one chats, group chats, and OpenPGP-based encrypted messaging over email infrastructure.
+- **Roadmap note:** implementing complete parity with another messenger would require substantial backend, protocol, UI/UX, and policy work beyond a safe patch-level update.
 
 [<img src="https://delta.chat/assets/badges/get-it-on-gplay.png" alt="Get it on Google Play" height="48">](https://play.google.com/store/apps/details?id=chat.delta)
 [<img src="https://delta.chat/assets/badges/get-it-on-fdroid.png" alt="Get it on F-Droid" height="48">](https://f-droid.org/app/com.b44t.messenger)
